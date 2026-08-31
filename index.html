@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#2d4a22">
+    <meta name="description" content="ระบบรวบรวมและเพิ่มมูลค่าเศษเหลือจากต้นตาลอย่างยั่งยืน">
+    <title>PalmValue - การเพิ่มมูลค่าเศษเหลือจากต้นตาล</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌴</text></svg>">
+    
+    <style>
+        /* CSS RESET & VARIABLES */
+        :root {
+            --primary: #2d4a22;
+            --primary-light: #4a6b38;
+            --accent: #8c6d46;
+            --bg-main: #f9f8f3;
+            --bg-card: #ffffff;
+            --text-dark: #2c302e;
+            --text-muted: #666c67;
+            --border: #e2dfd5;
+            --cream: #f4efe4;
+            --shadow: 0 4px 12px rgba(0,0,0,0.05);
+            --radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif, 'Leelawadee UI';
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-dark);
+            line-height: 1.6;
+            padding-bottom: 40px;
+        }
+
+        /* HEADER & HERO */
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 2rem 1rem;
+            text-align: center;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 0.5rem;
+        }
+
+        .logo-icon {
+            font-size: 2.5rem;
+        }
+
+        header h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+        }
+
+        header p {
+            font-size: 0.95rem;
+            color: #d1e0ca;
+            margin-top: 0.3rem;
+        }
+
+        /* CONTAINER */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        /* STATS & ECO BANNER */
+        .eco-banner {
+            background-color: var(--cream);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1rem;
+            margin: 1.5rem 0;
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+        }
+
+        .stat-item h3 {
+            color: var(--primary);
+            font-size: 1.4rem;
+        }
+
+        .stat-item p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* CONTROLS (SEARCH & FILTER) */
+        .controls {
+            margin-bottom: 1.5rem;
+        }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 1rem;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.8rem 1rem 0.8rem 2.8rem;
+            border: 1px solid var(--border);
+            border-radius: 25px;
+            font-size: 1rem;
+            outline: none;
+            background: white;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .search-box input:focus {
+            border-color: var(--primary-light);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .category-scroll {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+            scrollbar-width: none;
+        }
+
+        .category-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        .cat-btn {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            white-space: nowrap;
+            font-size: 0.9rem;
+            color: var(--text-dark);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .cat-btn.active {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* PRODUCT GRID & CARDS */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.2rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s;
+        }
+
+        .card:active {
+            transform: scale(0.98);
+        }
+
+        .card-img {
+            height: 160px;
+            background-color: #e8e5db;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+            user-select: none;
+        }
+
+        .card-body {
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .card-tag {
+            align-self: flex-start;
+            background-color: var(--cream);
+            color: var(--accent);
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            color: var(--primary);
+            margin-bottom: 0.3rem;
+        }
+
+        .card-material {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 0.8rem;
+        }
+
+        .card-footer {
+            margin-top: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 0.8rem;
+            border-top: 1px border-top var(--border);
+        }
+
+        .badge-difficulty {
+            font-size: 0.75rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            background: #eee;
+        }
+
+        .btn-detail {
+            background-color: var(--primary-light);
+            color: white;
+            border: none;
+            padding: 0.4rem 0.9rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        /* MODAL */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            overflow-y: auto;
+            padding: 1rem;
+        }
+
+        .modal-content {
+            background: white;
+            max-width: 650px;
+            margin: 2rem auto;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            animation: modalFade 0.2s ease-out;
+        }
+
+        @keyframes modalFade {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-header {
+            background: var(--primary);
+            color: white;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.8rem;
+            cursor: pointer;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+            max-height: 75vh;
+            overflow-y: auto;
+        }
+
+        .modal-section {
+            margin-bottom: 1.2rem;
+        }
+
+        .modal-section h4 {
+            color: var(--primary);
+            border-bottom: 2px solid var(--cream);
+            padding-bottom: 0.2rem;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .modal-section p, .modal-section ul {
+            font-size: 0.9rem;
+            color: var(--text-dark);
+        }
+
+        .modal-section ul {
+            padding-left: 1.2rem;
+        }
+
+        .notice-tag {
+            background-color: #fff3cd;
+            color: #856404;
+            padding: 0.5rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            margin-top: 1rem;
+        }
+
+        .no-result {
+            text-align: center;
+            grid-column: 1 / -1;
+            padding: 3rem 1rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-container">
+            <span class="logo-icon">🌴</span>
+            <h1>PalmValue</h1>
+        </div>
+        <p>เปลี่ยนส่วนเหลือจากต้นตาล ให้กลายเป็นสิ่งของที่มีคุณค่า</p>
+    </header>
+
+    <main class="container">
+        <div class="eco-banner">
+            <div class="stat-item">
+                <h3 id="stat-total">0</h3>
+                <p>ภูมิปัญญา/ผลิตภัณฑ์</p>
+            </div>
+            <div class="stat-item">
+                <h3>100%</h3>
+                <p>แนวคิด Zero Waste</p>
+            </div>
+            <div class="stat-item">
+                <h3>ตาลต้านตึง</h3>
+                <p>จุลนิพนธ์รักษ์โลก</p>
+            </div>
+        </div>
+
+        <section class="controls">
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="searchInput" placeholder="ค้นหา ส่วนตาล, ผลิตภัณฑ์, วิธีแปรรูป...">
+            </div>
+            <div class="category-scroll" id="categoryContainer">
+                </div>
+        </section>
+
+        <section class="product-grid" id="productGrid">
+            </section>
+    </main>
+
+    <div class="modal" id="detailModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">ชื่อผลิตภัณฑ์</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                </div>
+        </div>
+    </div>
+
+    <script>
+        /* ==========================================
+           1. ข้อมูลผลิตภัณฑ์ (Array of Objects)
+           ========================================== */
+        const products = [
+            {
+                id: 1,
+                name: "จานใบตาลอัดความร้อน",
+                material: "ใบตาล",
+                category: "ของใช้",
+                difficulty: "ปานกลาง",
+                icon: "🍽️",
+                description: "บรรจุภัณฑ์ชีวภาพทำจากใบตาลแห้ง นำมาขึ้นรูปด้วยความร้อน สามารถย่อยสลายได้ตามธรรมชาติ ใช้แทนพลาสติก",
+                materials: ["ใบตาลแห้งสะอาด", "น้ำสะอาดสำหรับทำความสะอาด"],
+                tools: ["เครื่องอัดแม่พิมพ์ความร้อน"],
+                steps: [
+                    "รวบรวมใบตาลแห้งที่หล่นตามธรรมชาติ",
+                    "ล้างทำความสะอาดและนำไปตากให้แห้งหมาด",
+                    "เข้าเครื่องอัดความร้อนที่อุณหภูมิ 120-150 องศาเซลเซียส เป็นเวลา 1 นาที",
+                    "ตัดแต่งขอบให้สวยงาม"
+                ],
+                benefits: "ลดขยะพลาสติก เพิ่มมูลค่าใบตาลแห้งที่ถูกเผาทิ้ง",
+                usage: "ใส่อาหารแห้งหรืออาหารที่ไม่ใช่น้ำแกงร้อนจัด",
+                safety: "ควรตรวจสอบเชื้อราบนใบตาลก่อนนำมาแปรรูป",
+                source: "ข้อมูลตัวอย่างสำหรับการพัฒนาระบบ"
+            },
+            {
+                id: 2,
+                name: "เชือกใยตาลถักทอ",
+                material: "เส้นใยตาล",
+                category: "งานประดิษฐ์",
+                difficulty: "ยาก",
+                icon: "🧵",
+                description: "การนำเส้นใยจากกาบและก้านใบตาลมาสกัดและเกลียวเป็นเชือกที่มีความเหนียว ทนทานสูง",
+                materials: ["ก้านใบตาล หรือ กาบต้นตาล"],
+                tools: ["แปรงตีเส้นใย", "เครื่องปั่นเกลียวเชือก"],
+                steps: [
+                    "นำก้านใบตาลมาแช่น้ำเพื่อให้นุ่ม",
+                    "ใช้แปรงตะกุยเพื่อสกัดเอาเนื้อเยื่อออก เหลือเพียงเส้นใยยาว",
+                    "นำเส้นใยไปตากแห้ง",
+                    "นำมาตีกระทบและปั่นเกลียวเป็นเส้นเชือก"
+                ],
+                benefits: "ได้เชือกธรรมชาติที่มีความทนทานต่อแรงดึงสูง",
+                usage: "ใช้ผูกมัดสิ่งของ หรือนำไปมัดทำเฟอร์นิเจอร์",
+                safety: "ระวังเสี้ยนตาลตำมือขณะสกัดเส้นใย",
+                source: "ข้อมูลตัวอย่างสำหรับการพัฒนาระบบ"
+            },
+            {
+                id: 3,
+                name: "ปุ๋ยหมักชีวภาพจากเปลือกตาล",
+                material: "เปลือกตาล",
+                category: "การเกษตร",
+                difficulty: "ง่าย",
+                icon: "🌱",
+                description: "การนำเปลือกตาลที่เหลือจากการปอกลูกตาลมาสับและหมักทำปุ๋ยชีวภาพ อุดมด้วยอินทรียวัตถุ",
+                materials: ["เปลือกลูกตาล", "มูลสัตว์", "น้ำหมัก พด.1"],
+                tools: ["เครื่องสับย่อย", "กองหมัก"],
+                steps: [
+                    "สับเปลือกตาลให้เป็นชิ้นเล็กๆ",
+                    "ผสมเปลือกตาลสับกับมูลสัตว์ในอัตราส่วน 3:1",
+                    "รดน้ำผสมสารย่อยสลายให้มีความชื้น 60%",
+                    "กลับกองปุ๋ยทุก 7 วัน เป็นเวลา 30 วัน"
+                ],
+                benefits: "ปรับปรุงโครงสร้างดิน เพิ่มการอุ้มน้ำของดิน",
+                usage: "ใส่บำรุงโคนต้นไม้หรือผสมดินปลูก",
+                safety: "สวมหน้ากากป้องกันฝุ่นขณะสับย่อยวัสดุ",
+                source: "ข้อมูลตัวอย่างสำหรับการพัฒนาระบบ"
+            },
+            {
+                id: 4,
+                name: "ถ่านชีวภาพ (Biochar) จากก้านใบตาล",
+                material: "ก้านใบตาล",
+                category: "การเกษตร",
+                difficulty: "ปานกลาง",
+                icon: "⬛",
+                description: "ถ่านชีวภาพที่ได้จากการเผาก้านใบตาลแห้งในภาวะใช้ออกซิเจนน้อย ช่วยปรับปรุงดินและกักเก็บคาร์บอน",
+                materials: ["ก้านใบตาลแห้ง"],
+                tools: ["เตาเผาไร้อากาศ (Biochar Kiln)"],
+                steps: [
+                    "ตัดก้านใบตาลแห้งเป็นท่อนขนาด 10-20 ซม.",
+                    "บรรจุลงในเตาเผาไร้อากาศ",
+                    "ทำการเผาที่อุณหภูมิ 400-600 องศาเซลเซียส",
+                    "ดับถ่านด้วยน้ำ นำมาบดละเอียด"
+                ],
+                benefits: "ช่วยดูดซับธาตุอาหารในดิน และลดการปล่อยก๊าซเรือนกระจก",
+                usage: "ผสมดินปลูกพืชในอัตราส่วน 10%",
+                safety: "ระวังควันไฟและ ความร้อนขณะเปิดเตาเผา",
+                source: "ข้อมูลตัวอย่างสำหรับการพัฒนาระบบ"
+            },
+            {
+                id: 5,
+                name: "หมวกสานจากทางตาล",
+                material: "ทางตาล",
+                category: "งานจักสาน",
+                difficulty: "ยาก",
+                icon: "👒",
+                description: "การนำทางตาลอ่อนมาจักเป็นเส้นลวดลาย แล้วนำมาสานเป็นหมวกกันแดดที่มีความแข็งแรงทนทาน",
+                materials: ["ทางตาลอ่อน"],
+                tools: ["มีดจักสาน", "หุ่นจำลองทรงหมวก"],
+                steps: [
+                    "เลือกทางตาลที่มีความยืดหยุ่น",
+                    "นำมาเหลาจักเป็นเส้นตอกความกว้างสม่ำเสมอ",
+                    "นำไปตากแดดพอหมาด",
+                    "ขึ้นรูปสานหมวกตามลายพื้นฐาน"
+                ],
+                benefits: "สร้างรายได้เสริมจากงานหัตถกรรมพื้นบ้าน",
+                usage: "สวมใส่กันแดดหรือเป็นของเลียนแบบตกแต่ง",
+                safety: "ใช้น้ำเล้าเส้นตอกเพื่อป้องกันตอกบาดมือ",
+                source: "ข้อมูลตัวอย่างสำหรับการพัฒนาระบบ"
+            },
+            {
+                id: 6,
+                name: "วุ้นลูกตาลในน้ำเชื่อม",
+                material: "ลูกตาลอ่อน",
+                category: "อาหาร",
+                difficulty: "ง่าย",
+                icon: "🍧",
+                description: "ของหวานแปรรูปจากลอยแก้วลูกตาลอ่อน ให้สัมผัสนุ่มหนึบ หวานเย็นสดชื่น",
+                materials: ["ลูกตาลอ่อน", "น้ำตาลโตนด", "ใบเตย", "น้ำสะอาด"],
+                tools: ["หม้อต้ม", "มีดปอกเปลือก"],
+                steps: [
+                    "ปอกเยื่อหุ้มลูกตาลอ่อนออก แล้วหั่นเป็นชิ้นพอดีคำ",
+                    "ต้มน้ำสะอาด ใส่ใบเตยและน้ำตาลโตนดจนละลาย",
+                    "ใส่ลูกตาลลงไปต้มเบาๆ 5 นาที",
+                    "พักให้เย็น พร้อมรับประทาน"
+                ],
+                benefits: "ถนอมอาหารและเพิ่มมูลค่าผลผลิตลูกตาล",
+                usage: "รับประทานเป็นของหวานดับร้อน",
+                safety: "ระวังความร้อนขณะต้มน้ำเชื่อม",
+                source: "ข้อมูลตัวอย่างสำหรับการพัฒนาระบบ"
+            },
+            {
+                id: 7,
+                name: "แกงคั่วหัวตาล",
+                material: "ผลตาล",
+                category: "อาหาร",
+                difficulty: "ปานกลาง",
+                icon: "🍲",
+                description: "อาหารคาวพื้นบ้านที่นำหัวตาลอ่อน (ผลตาลอ่อนส่วนขั้ว) มาฝานต้มดัดรสขม แล้วแกงคั่วใส่ปลาย่าง",
+                materials: ["หัวตาลอ่อน", "พริกแกงคั่ว", "กะทิ", "ปลาย่าง/กุ้งสด"],
+                tools: ["หม้อแกง", "มีดฝาน"],
+                steps: [
+                    "ฝานหัวตาลอ่อนเป็นชิ้นบางๆ",
+                    "นำไปคั้นน้ำเกลือเพื่อลดความขม แล้วคั้นน้ำออก",
+                    "ผัดพริกแกงกับกะทิให้หอม ใส่ปลาย่าง",
+                    "ใส่หัวตาลฝาน ลงเคี่ยวจนเข้าเนื้อ ปรุงรสตามชอบ"
+                ],
+                benefits: "อนุรักษ์อาหารพื้นบ้าน เพิ่มความหลากหลายทางโภชนาการ",
+                usage: "รับประทานเป็นอาหารคาวคู่กับข้าวสวย",
+                safety: "ต้องคั้นล้างรสขมออกให้หมดเพื่อรสชาติที่ดี",
+                source: "ข้อมูลตัวอย่างสำหรับการพัฒนาระบบ"
+            },
+            {
+                id: 8,
+                name: "น้ำตาลโตนดผง",
+                material: "เศษวัสดุจากการทำน้ำตาลโตนด",
+                category: "เครื่องดื่ม",
+                difficulty: "ยาก",
+                icon: "☕",
+                description: "การนำน้ำตาลตระกูลที่เคี่ยวข้นจนงวดมาปั่นแห้งเป็นเกล็ดผง ชงดื่มง่าย เก็บรักษาได้นาน",
+                materials: ["น้ำตาลโตนดสดแท้ 100%"],
+                tools: ["กระทะใบบัว", "พายไม้เคี่ยว", "ตะแกรงร่อน"],
+                steps: [
+                    "เคี่ยวน้ำตาลสดจนงวดและเป็นยางมะตูม",
+                    "ยกทอดลงจากเตา ใช้พายไม้กระทุ้ง (กวน) อย่างรวดเร็วเพื่อให้เกล็ดผลึกจับตัว",
+                    "เมื่อแห้งเป็นผง นำมาร่อนผ่านตะแกรงตาถี่",
+                    "บรรจุใส่ภาชนะสูญญากาศ"
+                ],
+                benefits: "มีดัชนีน้ำตาลต่ำกว่าน้ำตาลทราย สะดวกต่อการชงดื่ม",
+                usage: "ใช้ใส่ในกาแฟ ชา หรือประกอบอาหาร",
+                safety: "ระวังน้ำตาลร้อนลวกขณะเคี่ยว",
+                source: "ข้อมูลตัวอย่างสำหรับการพัฒนาระบบ"
+            },
+            {
+                id: 9,
+                name: "โคมไฟตกแต่งจากจั่นตาล",
+                material: "จั่นตาล",
+                category: "ของตกแต่ง",
+                difficulty: "ยาก",
+                icon: "💡",
+                description: "การนำจั่นตาล (งวงตาลที่แห้งแล้ว) มาตัดแต่งประดิดประดอยร่วมกับหลอดไฟ LED ให้โครงสร้างสไตล์นอร์ดิกดิบธรรมชาติ",
+                materials: ["จั่นตาลแห้ง", "ชุดสายไฟและหลอดไฟ LED", "แล็กเกอร์เคลือบเงา"],
+                tools: ["เลื่อยตัดไม้", "กระดาษทราย", "สว่านไฟฟ้า"],
+                steps: [
+                    "คัดเลือกจั่นตาลแห้งที่มีฟอร์มสวยงาม",
+                    "ขัดทำความสะอาดด้วยกระดาษทราย",
+                    "เจาะรูตรงกลางสำหรับเดินสายไฟ",
+                    "พ่นเคลือบด้วยแล็กเกอร์กันปลวกและเงางาม",
+                    "ประกอบชุดหลอดไฟ"
+                ],
+                benefits: "สร้างสรรค์เฟอร์นิเจอร์มูลค่าสูงจากขยะธรรมชาติ",
+                usage: "ตั้งประดับห้องรับแขก หรือร้านกาแฟ",
+                safety: "ระวังเรื่องความปลอดภัยทางไฟฟ้า",
+                source: "ข้อมูลตัวอย่างสำหรับการพัฒนาระบบ"
+            },
+            {
+                id: 10,
+                name: "สครับขัดผิวจากเมล็ดตาล",
+                material: "เมล็ดตาล",
+                category: "ของใช้",
+                difficulty: "ปานกลาง",
+                icon: "🧴",
+                description: "นำกะลาเมล็ดตาลแก่ที่แข็งมาบดละเอียดเป็นเม็ดสครับธรรมชาติ ช่วยผลัดเซลล์ผิวโดยไม่ทำลายสิ่งแวดล้อม",
+                materials: ["กะลาเมล็ดตาลแก่แห้ง", "เบสครีมสครับ", "น้ำมันหอมระเหย"],
+                tools: ["เครื่องบดละเอียด", "ตะแกรงร่อนความละเอียดสูง"],
+                steps: [
+                    "ทำความสะอาดกะลาเมล็ดตาลแห้ง",
+                    "นำไปบดให้ได้ขนาดเม็ดเล็กละเอียด (Micro-beads)",
+                    "ร่อนเอาเฉพาะฝุ่นละอองที่สม่ำเสมอ",
+                    "ผสมลงในเบสครีมและเติมกลิ่นตามต้องการ"
+                ],
+                benefits: "ทดแทนไมโครบีดส์พลาสติกที่เป็นมลพิษต่อทะเล",
+                usage: "ใช้ขัดผิวพรรณสัปดาห์ละ 1-2 ครั้ง",
+                safety: "ทดสอบการแพ้ก่อนใช้งาน และบดให้ละเอียดพอเพื่อไม่ให้บาดผิว",
+                source: "ข้อมูลตัวอย่างสำหรับการพัฒนาระบบ"
+            },
+            {
+                id: 11,
+                name: "วัสดุเพาะเห็ดจากเส้นใยตาล",
+                material: "เส้นใยตาล",
+                category: "การเกษตร",
+                difficulty: "ง่าย",
+                icon: "🍄",
+                description: "เศษใยตาลสับย่อยนำมาใช้เป็นก้อนเชื้อสำหรับเพาะเห็ดนางรมหรือเห็ดนางฟ้า ทรงคุณค่าสารอาหารแก่เห็ด",
+                materials: ["ขุยและเส้นใยตาลสับ", "รำละเอียด", "ยิปซัม", "ปูนขาว"],
+                tools: ["ถุงทนร้อน", "หม้อนึ่งก้อนเชื้อ"],
+                steps: [
+                    "ผสมใยตาลสับกับรำละเอียดและปรับความชื้น",
+                    "อัดลงถุงทนร้อน ใส่คอขวดและจุกสำลี",
+                    "นำไปนึ่งฆ่าเชื้อด้วยความร้อน 100 องศาเซลเซียส 3 ชั่วโมง",
+                    "พักให้เย็นแล้วหยอดเชื้อเห็ด"
+                ],
+                benefits: "ทดแทนการใช้ขี้เลื่อยไม้ยางพารา ลดต้นทุน",
+                usage: "นำไปเปิดดอกเห็ดในโรงเรือนเพาะเห็ด",
+                safety: "นึ่งฆ่าเชื้อให้สมบูรณ์เพื่อป้องกันราเขียว",
+                source: "ข้อมูลตัวอย่างสำหรับการพัฒนาระบบ"
+            },
+            {
+                id: 12,
+                name: "ขนมลูกตาล (ขนมโตนด)",
+                material: "เนื้อตาล",
+                category: "อาหาร",
+                difficulty: "ปานกลาง",
+                icon: "🧁",
+                description: "ขนมไทยโบราณที่ใช้เนื้อตาลสุกสีเหลืองทองมาคั้นเอาเนื้อ ยวดผสมแป้งและกะทินึ่งจนฟูหอม",
+                materials: ["เนื้อตาลสุก", "แป้งข้าวเจ้า", "น้ำตาลโตนด", "กะทิ", "มะพร้าวทูดขูด"],
+                tools: ["ผ้าขาวบางคั้นเนื้อตาล", "ซึ้งนึ่ง"],
+                steps: [
+                    "ยมเนื้อตาลสุกกับน้ำ ละลายคั้นผ่านผ้าขาวบางกรองเอาใยออก พักให้งวด",
+                    "นวดเนื้อตาลกับแป้ง น้ำตาล และกะทิ หมักไว้ 2 ชั่วโมงให้หมักตัวฟู",
+                    "หยอดใส่กระทง โรยมะพร้าวขูด",
+                    "นำไปนึ่งในน้ำเดือด 15-20 นาที"
+                ],
+                benefits: "ให้กลิ่นหอมธรรมชาติและสีสันน่ารับประทานโดยไม่ใช้วัตถุสังเคราะห์",
+                usage: "ของหวานประเพณี หรือจำหน่ายสร้างรายได้",
+                safety: "คัดเลือกผลตาลสุกที่สด ไม่เน่าเสีย",
+                source: "ข้อมูลตัวอย่างสำหรับการพัฒนาระบบ"
+            },
+            {
+                id: 13,
+                name: "แผ่นถ่านกระดาษอัดจากลำต้นตาล",
+                material: "ลำต้นตาล",
+                category: "งานประดิษฐ์",
+                difficulty: "ยาก",
+                icon: "📜",
+                description: "เยื่อไม้จากลำต้นตาลล้มตายนำมาผ่านกระบวนการทำเยื่อกระดาษ สำหรับทำกระดาษศิลปะมีลวดลายเส้นใยธรรมชาติ",
+                materials: ["เศษไม้ล้มต้นตาล", "โซดาไฟ", "น้ำสะอาด"],
+                tools: ["หม้อต้มเยื่อ", "เฟรมร่อนกระดาษ (ตะแกรง)"],
+                steps: [
+                    "สับไม้ต้นตาลเป็นชิ้นเล็ก นำไปต้มกับโซดาไฟเพื่อเปื่อยเยื่อ",
+                    "ล้างสารเคมีออกให้หมด แล้วนำมาบดละเอียด",
+                    "นำเยื่อไปกระจายในน้ำ ใช้เฟรมร่อนช้อนเยื่อกระดาษขึ้นมา",
+                    "ตากบนแผ่นกระจกจนแห้งสนิท"
+                ],
+                benefits: "ใช้ประโยชน์จากต้นตาลที่หมดอายุชราภาพ",
+                usage: "ทำปกหนังสือ การ์ดอวยพร หรือการ์ดงานแต่งงาน",
+                safety: "สวมถุงมือและแว่นตากันสารเคมีขณะต้มเยื่อ",
+                source: "ข้อมูลตัวอย่างสำหรับการพัฒนาระบบ"
+            },
+            {
+                id: 14,
+                name: "เครื่องดื่มไซเดอร์จากน้ำหวานจั่นตาล",
+                material: "จั่นตาล",
+                category: "เครื่องดื่ม",
+                difficulty: "ยาก",
+                icon: "🥂",
+                description: "การนำน้ำตาลสดจากจั่นตาลมาหมักด้วยยีสต์ธรรมชาติจนได้เครื่องดื่มไซเดอร์รสเปรี้ยวซ่ามีประโยชน์",
+                materials: ["น้ำตาลสดจากจั่นตาล", "ยีสต์หมัก"],
+                tools: ["ถังหมักสแตนเลส", "ชุด Air-lock"],
+                steps: [
+                    "ต้มพาสเจอร์ไรซ์น้ำตาลสดที่เก็บมาใหม่",
+                    "พูลเย็นลงเหลือ 25 องศา แล้วใส่ยีสต์หมัก",
+                    "ปิดฝาติด Air-lock หมักไว้ในที่มืด 14 วัน",
+                    "กรองตะกอนออก บรรจุขวดเพื่อบ่มก๊าซธรรมชาติ"
+                ],
+                benefits: "เพิ่มมูลค่าให้น้ำตาลสด ยืดอายุการเก็บรักษาได้หลายปี",
+                usage: "ดื่มเพื่อความสดชื่น (เครื่องดื่มหมัก)",
+                safety: "ต้องรักษาความสะอาดระดับ Sterilize เพื่อป้องกันเชื้อรารบกวน",
+                source: "ข้อมูลตัวอย่างสำหรับการพัฒนาระบบ"
+            },
+            {
+                id: 15,
+                name: "กระถางต้นไม้ย่อยสลายจากขุยตาล",
+                material: "เศษวัสดุจากการทำน้ำตาลโตนด",
+                category: "การเกษตร",
+                difficulty: "ปานกลาง",
+                icon: "🪴",
+                description: "กระถางย่อยสลายได้ที่ขึ้นรูปจากขุยและใยตาลผสมแป้งเปียก ใช้ปลูกกล้าไม้แล้วฝังลงดินได้ทันที",
+                materials: ["ขุยและเยื่อตาล", "แป้งเปียกจากแป้งมันสำปะหลัง"],
+                tools: ["แม่พิมพ์กระถาง (Press Mold)"],
+                steps: [
+                    "ผสมขุยตาลกับแป้งเปียกให้เข้ากันจนคล้ายดินอัด",
+                    "กรุลงในแม่พิมพ์กระถาง กดอัดให้แน่น",
+                    "ถอดออกจากแม่พิมพ์ นำไปตากแดดสนิท 2-3 วัน"
+                ],
+                benefits: "ไม่ก่อขยะถุงดำพลาสติก ต้นไม้ไม่ช็อกเมื่อย้ายปลูกลงดิน",
+                usage: "ใช้เพาะกล้าไม้ เมื่อโตนำลงดินได้ทั้งกระถาง",
+                safety: "ตากให้แห้งสนิทเพื่อป้องกันราขึ้นก่อนใช้งาน",
+                source: "ข้อมูลตัวอย่างสำหรับการพัฒนาระบบ"
+            }
+        ];
+
+        /* ==========================================
+           2. STATE & APPLICATION LOGIC
+           ========================================== */
+        let selectedCategory = "ทั้งหมด";
+        let searchQuery = "";
+
+        const categories = ["ทั้งหมด", "อาหาร", "เครื่องดื่ม", "ของใช้", "งานประดิษฐ์", "งานจักสาน", "ของตกแต่ง", "การเกษตร"];
+
+        // DOM Elements
+        const productGrid = document.getElementById("productGrid");
+        const categoryContainer = document.getElementById("categoryContainer");
+        const searchInput = document.getElementById("searchInput");
+        const statTotal = document.getElementById("stat-total");
+        const modal = document.getElementById("detailModal");
+
+        // Initialize App
+        function initApp() {
+            renderCategories();
+            renderProducts();
+            updateStats();
+
+            // Search Event Listener
+            searchInput.addEventListener("input", (e) => {
+                searchQuery = e.target.value.toLowerCase().trim();
+                renderProducts();
+            });
+        }
+
+        // Render Category Buttons
+        function renderCategories() {
+            categoryContainer.innerHTML = categories.map(cat => `
+                <button class="cat-btn ${cat === selectedCategory ? 'active' : ''}" onclick="selectCategory('${cat}')">
+                    ${cat}
+                </button>
+            `).join('');
+        }
+
+        // Category Selection
+        function selectCategory(cat) {
+            selectedCategory = cat;
+            renderCategories();
+            renderProducts();
+        }
+
+        // Update Total Stats
+        function updateStats() {
+            statTotal.textContent = products.length;
+        }
+
+        // Filter and Render Products
+        function renderProducts() {
+            const filtered = products.filter(item => {
+                const matchesCat = selectedCategory === "ทั้งหมด" || item.category === selectedCategory;
+                const matchesSearch = 
+                    item.name.toLowerCase().includes(searchQuery) ||
+                    item.material.toLowerCase().includes(searchQuery) ||
+                    item.category.toLowerCase().includes(searchQuery) ||
+                    item.description.toLowerCase().includes(searchQuery);
+
+                return matchesCat && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                productGrid.innerHTML = `
+                    <div class="no-result">
+                        <h3>😔 ไม่พบข้อมูลผลิตภัณฑ์</h3>
+                        <p>ลองค้นหาด้วยคำอื่น หรือเลือกหมวดหมู่ใหม่อีกครั้ง</p>
+                    </div>
+                `;
+                return;
+            }
+
+            productGrid.innerHTML = filtered.map(item => `
+                <div class="card">
+                    <div class="card-img">${item.icon || '🌴'}</div>
+                    <div class="card-body">
+                        <span class="card-tag">${item.category}</span>
+                        <h3 class="card-title">${item.name}</h3>
+                        <p class="card-material">🪵 ส่วนที่ใช้: <strong>${item.material}</strong></p>
+                        <div class="card-footer">
+                            <span class="badge-difficulty">ความยาก: ${item.difficulty}</span>
+                            <button class="btn-detail" onclick="openModal(${item.id})">ดูรายละเอียด</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        /* ==========================================
+           3. MODAL LOGIC
+           ========================================== */
+        function openModal(id) {
+            const item = products.find(p => p.id === id);
+            if (!item) return;
+
+            document.getElementById("modalTitle").textContent = item.name;
+            document.getElementById("modalBody").innerHTML = `
+                <div class="modal-section">
+                    <p><strong>ประเภท:</strong> ${item.category} | <strong>ส่วนของต้นตาล:</strong> ${item.material} | <strong>ระดับความยาก:</strong> ${item.difficulty}</p>
+                </div>
+                <div class="modal-section">
+                    <h4>รายละเอียด</h4>
+                    <p>${item.description}</p>
+                </div>
+                <div class="modal-section">
+                    <h4>วัตถุดิบ & อุปกรณ์</h4>
+                    <p><strong>วัตถุดิบ:</strong> ${item.materials.join(', ')}</p>
+                    <p><strong>อุปกรณ์:</strong> ${item.tools.join(', ')}</p>
+                </div>
+                <div class="modal-section">
+                    <h4>ขั้นตอนการแปรรูป</h4>
+                    <ul>
+                        ${item.steps.map(step => `<li>${step}</li>`).join('')}
+                    </ul>
+                </div>
+                <div class="modal-section">
+                    <h4>ประโยชน์ & แนวทางการนำไปใช้</h4>
+                    <p><strong>ประโยชน์:</strong> ${item.benefits}</p>
+                    <p><strong>การนำไปใช้:</strong> ${item.usage}</p>
+                </div>
+                <div class="modal-section">
+                    <h4>ข้อควรระวัง</h4>
+                    <p style="color:#d9534f;">⚠️ ${item.safety}</p>
+                </div>
+                <div class="notice-tag">
+                    📌 <strong>แหล่งอ้างอิง/หมายเหตุ:</strong> ${item.source}
+                </div>
+            `;
+
+            modal.style.display = "
