@@ -1,0 +1,18 @@
+{
+  "name": "PalmValue - จุลนิพนธ์การเพิ่มมูลค่าเศษเหลือจากต้นตาล",
+  "short_name": "PalmValue",
+  "description": "แอปพลิเคชันรวบรวมและเพิ่มมูลค่าเศษเหลือจากต้นตาลเพื่อการใช้งานจริงอย่างยั่งยืน",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f9f8f3",
+  "theme_color": "#2d4a22",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' width='512' height='512'><rect width='512' height='512' rx='100' fill='%232d4a22'/><text x='50%' y='55%' font-size='280' dominant-baseline='middle' text-anchor='middle'>🌴</text></svg>",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
